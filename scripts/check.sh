@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # pulsewatch - basit uptime kontrolü
 
-SITES_FILE="sites.txt"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+SITES_FILE="$PROJECT_DIR/sites.txt"
+LOG_DIR="$PROJECT_DIR/logs"
+LOG_FILE="$LOG_DIR/pulsewatch.log"
+
+mkdir -p "$LOG_DIR"
 
 while read -r url; do
   [ -z "$url" ] && continue
@@ -16,5 +22,5 @@ while read -r url; do
     status="DOWN"
   fi
 
-  echo "$(date '+%Y-%m-%d %H:%M:%S') $status $code ${time}s $url"
+  echo "$(date '+%Y-%m-%d %H:%M:%S') $status $code ${time}s $url" | tee -a "$LOG_FILE"
 done < "$SITES_FILE"
