@@ -1,0 +1,6 @@
+[Unit]
+Description=pulsewatch uptime check
+
+[Service]
+Type=oneshot
+ExecStart=%h/projects/pulsewatch/scripts/check.sh

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run pulsewatch every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=1s
+Unit=pulsewatch.service
+
+[Install]
+WantedBy=timers.target
