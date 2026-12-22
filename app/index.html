@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pulsewatch</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #334155; overflow-wrap: anywhere; }
+    .UP { color: #4ade80; font-weight: bold; }
+    .DOWN { color: #f87171; font-weight: bold; }
+    #info { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <h1>pulsewatch</h1>
+  <p id="info">Loading...</p>
+  <table>
+    <thead><tr><th>Status</th><th>Site</th><th>Code</th><th>Time</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <script>
+    async function refresh() {
+      const info = document.getElementById("info");
+      try {
+        const response = await fetch("/api/status");
+        const data = await response.json();
+        const rows = document.getElementById("rows");
+        rows.replaceChildren();
+        for (const site of data.results) {
+          const row = rows.insertRow();
+          for (const value of [site.status, site.url, site.code, site.seconds + "s"]) {
+            row.insertCell().textContent = value;
+          }
+          row.cells[0].className = site.status;
+        }
+        info.textContent = data.checked_at ? "Last check: " + data.checked_at : "First check is running...";
+      } catch {
+        info.textContent = "Cannot reach the pulsewatch API";
+      }
+    }
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+</html>

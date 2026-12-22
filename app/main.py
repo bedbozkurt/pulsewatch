@@ -6,7 +6,12 @@ from fastapi import FastAPI
 
 from app.checker import check_site, load_sites
 
+from pathlib import Path
+from fastapi.responses import FileResponse
+
 CHECK_INTERVAL = 60
+
+INDEX_FILE = Path(__file__).resolve().parent / "index.html"
 
 latest = {"checked_at": None, "results": []}
 
@@ -29,7 +34,9 @@ async def lifespan(app):
 
 app = FastAPI(title="pulsewatch", version="0.2.0", lifespan=lifespan)
 
-
+@app.get("/")
+def index():
+    return FileResponse(INDEX_FILE)
 
 @app.get("/health")
 def health():
