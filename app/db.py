@@ -16,6 +16,13 @@ CREATE TABLE IF NOT EXISTS checks (
 
 INSERT_CHECK = "INSERT INTO checks (url, status, code, seconds) VALUES (%s, %s, %s, %s)"
 
+SELECT_LATEST = """
+SELECT url, status, code, seconds, checked_at
+FROM checks
+WHERE checked_at = (SELECT max(checked_at) FROM checks)
+ORDER BY id
+"""
+
 def connect():
     return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
 
@@ -29,9 +36,8 @@ def save_results(results):
         for r in results:
             conn.execute(INSERT_CHECK, (r.url, r.status, r.code, r.seconds))
 
-if __name__ == "__main__":
-    from app.checker import check_site, load_sites
-
-    init_db()
-    save_results([check_site(url) for url in load_sites()])
-    print("Saved")
+def latest_results():
+    with connect() as conn:
+        rows = conn.execute(SELECT_LATEST).fetchall()
+    checked_at = rows[0]["checked_at"] if rows else None
+    return {"checked_at": checked_at, "results": rows}
