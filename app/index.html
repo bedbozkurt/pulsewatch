@@ -35,7 +35,7 @@
           }
           row.cells[0].className = site.status;
         }
-        info.textContent = data.checked_at ? "Last check: " + data.checked_at : "First check is running...";
+        info.textContent = data.checked_at ? "Last check: " + new Date(data.checked_at).toLocaleString() : "First check is running...";
       } catch {
         info.textContent = "Cannot reach the pulsewatch API";
       }

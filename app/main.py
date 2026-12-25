@@ -1,6 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import FastAPI
 
@@ -18,7 +18,7 @@ latest = {"checked_at": None, "results": []}
 
 def run_checks():
     latest["results"] = [check_site(url) for url in load_sites()]
-    latest["checked_at"] = datetime.now().isoformat(timespec="seconds")
+    latest["checked_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 async def check_loop():
     while True:
